@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div class="inicio">
+    <div class="col-esquerda">
+        <div class="perfil-lateral">
+        <div class="usuario-info">
+            {% if 'user' in session %}
+            <img src="../static/uploads/{{foto}}" class="foto-perfil">
+            <h2>{{ session['user'] }}</h2>
+            
+            {% elif 'adm' in session %}
+            <img src="../static/uploads/adm.jpg" class="foto-perfil">
+            <h2>Administrador</h2>
+            
+            {% else %}
+            <img src="../static/uploads/visitante.jpg" class="foto-perfil">
+            <h2>Visitante</h2>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-centro">
+        {% if 'user' in session %}
+        <p>Olá {{session['user'] }}, oque deseja publicar hoje?</p>
+        {% endif %}
+        <div class="form-post">
+            <form action="{{ '/editarpost/'+ post.idPost|string if post else '/novopost' }}" method="POST">
+                <input type="text" name="titulo" placeholder="Título da postagem"
+                    value="{{ post.titulo if post else '' }}" required>
+                <textarea name="conteudo" placeholder="Escreva aqui..."
+                    required>{{ post.conteudo if post else '' }}</textarea>
+                <button type="submit">{{'Salvar' if post else "Postar"}} </button>
+            </form>
+            {% with msg = get_flashed_messages()|first %}
+            {% if msg %}
+            <p class="mensagem">{{msg}}</p>
+            {% endif %}
+            {% endwith %}
+        </div>
+        <div class="feed">
+            {% if not postagens %}
+            <p>Sem postagens! Volte mais tarde</p>
+            {% else %}
+            {% for post in postagens %}
+            <div class="post">
+                <div class="post-header">
+                    <img src="..//static/uploads/{{ post.foto }}" class="post-foto-user" width="50px">
+                    <p>{{post.user}} - {{post.datapost.strftime("%d/%m/%y às %H:%M")}}</p>
+                </div>
+                <div class="post-content">
+                    <h2>{{post.titulo}}</h2>
+                    <p>{{post.conteudo}}</p>
+                </div>
+                <div class="post-button">
+                    <a href="/editarpost/{{ post.idPost }}"><img
+                            src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" width="20px"></a>
+                    <a onclick="return confirm ('Deseja apagar esse item?')" href="/excluirpost/{{ post.idPost }}"><img
+                            src="https://cdn-icons-png.flaticon.com/512/54/54324.png" width="20px"></a>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-direita">
+     <h2 class="noticias-spfc-titulo">
+    SPFC Notícias
+    </h2>
+
+    <div class="noticias-spfc-secao">
+        <h3 class="noticias-spfc-subtitulo">
+            Assuntos em alta
+        </h3>
+        <hr class="noticias-spfc-divisor">
+
+        <div class="noticias-spfc-item">
+            <p class="noticias-spfc-texto">
+                <span class="noticias-spfc-urgente">🚨 URGENTE</span> • há 15 min
+                <br>
+                <strong class="noticias-spfc-manchete">São Paulo fecha o ano com Superávit Recorde nas Contas</strong>
+                <br>
+                <span class="noticias-spfc-detalhe">há 15 min • **1.520 leitores**</span>
+            </p>
+        </div>
+
+        <div class="noticias-spfc-item">
+            <p class="noticias-spfc-texto">
+                <strong class="noticias-spfc-manchete">Tricolor garante a vaga direta para a Copa Libertadores 2026</strong>
+                <br>
+                <span class="noticias-spfc-detalhe">há 2 h • 987 leitores</span>
+            </p>
+        </div>
+
+        <div class="noticias-spfc-item">
+            <p class="noticias-spfc-texto">
+                <strong class="noticias-spfc-manchete">Análise: O legado de Lucas Moura na temporada</strong>
+                <br>
+                <span class="noticias-spfc-detalhe">há 4 h • 530 leitores</span>
+            </p>
+        </div>
+
+        <div class="noticias-spfc-item">
+            <p class="noticias-spfc-texto">
+                <strong class="noticias-spfc-manchete">Mercado da Bola: Quem chega e quem sai do Morumbi?</strong>
+                <br>
+                <span class="noticias-spfc-detalhe">há 5 h • 401 leitores</span>
+            </p>
+        </div>
+
+        <div class="noticias-spfc-exibir-mais">
+            Exibir mais $\small \blacktriangledown$
+        </div>
+    </div>
+
+    <hr class="noticias-spfc-divisor noticias-spfc-divisor-principal">
+
+    <div class="noticias-spfc-secao">
+        <h3 class="noticias-spfc-subtitulo">
+            Spotlight do Blog TRICOLOR
+        </h3>
+
+        <div class="noticias-spfc-spotlight">
+            <span class="noticias-spfc-spotlight-icone">
+                ⚽
+            </span>
+            <div class="noticias-spfc-spotlight-conteudo">
+                <strong class="noticias-spfc-manchete">Enquete - Votação do Torcedor</strong>
+                <p class="noticias-spfc-spotlight-texto">Qual foi o melhor gol do ano?</p>
+                <p class="noticias-spfc-spotlight-detalhe">$\small \Rightarrow$ **O resultado sai amanhã**</p>
+            </div>
+        </div>
+    </div>   
+    </div>
+
+</div>
+<script>
+    const textarea = document.getElementById('mensagem');
+
+    textarea.addEventListener('keydown', async (event) => {
+        // Verifica se é Enter SEM Shift
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault(); // Impede quebra de linha
+            const mensagem = textarea.value.trim();
+
+            if (mensagem) {
+                const resposta = await fetch('/postar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mensagem })
+                });
+                const data = await resposta.json();
+                console.log('Servidor respondeu:', data);
+                textarea.value = ''; // limpa após envio
+            }
+        }
+    });
+</script>
+
+{% endblock %}

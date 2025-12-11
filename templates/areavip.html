@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div id="areavip">
+  <div id="dados">
+    <h2>Área Administrativa</h2>
+  </div>
+
+  <div id="info">
+    <!-- COLUNA USUÁRIOS -->
+    <div class="col-table">
+      <h3>👥 Usuários</h3>
+
+      {% with msg = get_flashed_messages()|first %}
+      {% if msg %}
+      <p class="mensagem">{{msg}}</p>
+      {% endif %}
+      {% endwith %}
+
+      <table class="tabela-usuarios">
+        <thead>
+          <tr>
+            <th>Excluir Usuario</th>
+            <th>Nova senha</th>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>User</th>
+            <th>Data de Cadastro</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr>
+            <td>
+              <a href="/usuario/excluir/{{u.idUsuario}}" class="link-excluir" onclick="return confirm('Excluir este usuário?')">🗑️</a>
+            </td>
+            <td>
+              <a href="/usuario/reset_senha/{{u.idUsuario}}"><img src="https://cdn-icons-png.flaticon.com/512/2618/2618245.png" width="25"></a>
+            </td>
+            <td>{{u.idUsuario}}</td>
+            <td>{{u.nome}}</td>
+            <td>{{u.user}}</td>
+            <td>{{u.dataCadastro.strftime("%d/%m/%y")}}</td>
+            <td>
+              <a href="/usuario/status/{{u.idUsuario}}" class="status-btn">
+                {{ "BANIR" if u.ativo else "REATIVAR" }}
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6">Nenhum usuário cadastrado.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- COLUNA POSTS -->
+    <div class="col-info">
+      <h3>📰 Postagens </h3>
+      <div class="posts-list">
+        {% for p in posts %}
+        <div class="post-item">
+          <form action="/excluirpost/{{p.idPost}}" method="get" onsubmit="return confirm('Excluir post {{p.idPost}}?')">
+            <button type="submit" class="btn-excluir-post">❌</button>
+          </form>
+          <span class="post-id">#{{p.idPost}}</span>
+          <span class="post-title">{{p.titulo}}</span>
+          <span class="post-content">{{p.conteudo | truncate(30)}}</span>
+        </div>
+        {% else %}
+        <p>Nenhum post cadastrado.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

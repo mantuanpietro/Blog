@@ -1,0 +1,29 @@
+{% extends 'base.html'%}
+{% block conteudo %}
+
+<div class="perfil">
+  <div class="tema-fundo"></div>
+    <div>
+    <img src="../static/uploads/{{foto}}" class="foto-perfil">
+    <h2>Olá, {{nome}}</h2>
+    <hr>
+    </div>
+
+  <form class="form-perfil" action="/perfil" method="POST" enctype="multipart/form-data">
+
+    <h3>Alterar dados:</h3>
+    <label>Nome do usuario</label>
+    <input type="text" name = "nome" valeu =" {{nome}} " required>
+    <label>User</label>
+    <input type="text" name = "user" valeu =" {{ user }} " required>
+    <label>Foto de perfil</label>
+    <label><input type="file" name = "foto" accept="image/*">
+    <button clas="submit">Atualizar</button></label>
+    
+    <a href="/usuario/nova_senha"><button type="button">Alterar Senha</button></a>
+
+
+
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+DROP DATABASE IF EXISTS blog_pietro;
+
+CREATE DATABASE blog_pietro;
+
+USE blog_pietro;
+
+CREATE TABLE usuario(
+    idUsuario INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(50) NOT NULL,
+    user VARCHAR(15) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    foto VARCHAR(100),
+    dataCadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ativo BOOLEAN NOT NULL DEFAULT 1
+);
+
+CREATE TABLE post(
+    idPost INT PRIMARY KEY AUTO_INCREMENT,
+    titulo VARCHAR(50) NOT NULL,
+    conteudo TEXT NOT NULL,
+    datapost TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    idUsuario INT,
+    FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario)
+    ON DELETE CASCADE 
+);
